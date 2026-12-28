@@ -1,0 +1,30 @@
+{
+  "audio": "media/body-greeting.m4a",
+  "afterHey": 0.6,
+  "cues": [
+    {
+      "t": 0,
+      "text": "Hey! Mara, Junior Titan!"
+    },
+    {
+      "t": 2.0,
+      "text": "Wishing you a super fun and exciting New Year ahead!"
+    },
+    {
+      "t": 5.3,
+      "text": "Keep playing with heart, keep dreaming big, and make sure you have the best time on the field and at school."
+    },
+    {
+      "t": 12.05,
+      "text": "Always stay curious, enjoy every moment and work hard."
+    },
+    {
+      "t": 15.7,
+      "text": "Keep playing, keep shining and see you at the stadium..."
+    },
+    {
+      "t": 18.3,
+      "text": "Aaava de!"
+    }
+  ]
+}

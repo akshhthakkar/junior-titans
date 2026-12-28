@@ -1,0 +1,61 @@
+{
+  "jersey": {
+    "src": "assets/jersey.webp"
+  },
+  "shubman": {
+    "src": "assets/shubman-greeting.mp4",
+    "photo": "assets/shubman-cheer.webp"
+  },
+  "lettering": "#D4AC42",
+  "phone": {
+    "background": "assets/frame-jersey.webp",
+    "glass": {
+      "x": 15.6,
+      "y": 7,
+      "w": 69,
+      "h": 40.2
+    },
+    "name": {
+      "x": 50.6,
+      "y": 22.2,
+      "w": 31,
+      "size": 8.8,
+      "color": "#F1F1F3"
+    },
+    "shubman": {
+      "x": -3,
+      "y": 43.45,
+      "w": 106,
+      "h": 56.55
+    },
+    "shout": 37.8,
+    "introZoom": 1.25
+  },
+  "previousPhone": {
+    "background": "assets/room-phone.webp",
+    "jersey": {
+      "x": 14.8,
+      "y": 21.3,
+      "w": 48.4,
+      "h": 36.2
+    },
+    "name": {
+      "x": 39.1,
+      "y": 28.9,
+      "w": 24,
+      "size": 6.3
+    },
+    "number": {
+      "x": 39.1,
+      "y": 36.8,
+      "size": 19.9
+    },
+    "shubman": {
+      "x": 0,
+      "y": 43.75,
+      "w": 100,
+      "h": 56.25
+    },
+    "introZoom": 1.75
+  }
+}

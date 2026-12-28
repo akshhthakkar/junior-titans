@@ -1,0 +1,14 @@
+# One word per line. A name containing any of these is refused, because it would be spoken aloud and shown on screen.
+# This is only a starter list. Extend it with English, Hindi and Gujarati terms before launch.
+fuck
+shit
+bitch
+cunt
+nigger
+chutiya
+madarchod
+bhenchod
+bhosdi
+gandu
+lund
+randi

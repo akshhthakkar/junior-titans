@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5BCBF5">
+<title>Junior Titans</title>
+<meta name="description" content="Get a New Year greeting made for your Junior Titan.">
+<link rel="icon" href="data:,">
+<link rel="preload" href="fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="join" data-step="step-name">
+  <header>
+    <svg hidden>
+      <symbol id="bat" viewBox="0 0 44 170">
+        <rect x="17" y="1" width="10" height="62" rx="5" fill="#0B1D34"/>
+        <path d="M17 14l10-5v5l-10 5zM17 28l10-5v5l-10 5zM17 42l10-5v5l-10 5z" fill="#FFD012"/>
+        <path d="M18 52h8c1 9 13 9 14 20v84c0 8-7 13-18 13S4 164 4 156V72c1-11 13-11 14-20z" fill="#F2C98A"/>
+        <path d="M22 62v107c11 0 18-5 18-13V72c-1-11-13-11-14-20h-4z" fill="#DDA95F"/>
+        <path d="M4 92h36v26H4z" fill="#0B1D34"/><path d="M26 94l-12 12h7l-3 10 12-13h-7z" fill="#FFD012"/>
+      </symbol>
+      <symbol id="ball" viewBox="0 0 60 60">
+        <circle cx="30" cy="30" r="29" fill="#D92B2B"/>
+        <path d="M30 59a29 29 0 0 0 25-44c2 22-12 38-38 41 4 2 8 3 13 3z" fill="#A81A22"/>
+        <path d="M14 7c14 12 22 28 24 51" fill="none" stroke="#fff" stroke-width="2.5"/>
+        <path d="M21 5c13 12 21 28 23 50" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="3 3.5"/>
+        <path d="M9 11c13 11 20 26 22 47" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="3 3.5"/>
+      </symbol>
+    </svg>
+    <div class="kit" aria-hidden="true">
+      <svg class="bat b1"><use href="#bat"/></svg>
+      <svg class="ball o1"><use href="#ball"/></svg>
+      <svg class="bat b2"><use href="#bat"/></svg>
+      <svg class="ball o2"><use href="#ball"/></svg>
+    </div>
+    <img class="logo" src="assets/brand/logo.svg" alt="Gujarat Titans" width="716" height="526">
+    <h1><span>Hey Junior Titan!</span> Shubman has something exciting for you</h1>
+  </header>
+
+  <div class="player">
+    <img class="shubman" src="assets/shubman-cheer.webp" alt="Shubman Gill cheering with both fists raised" width="1254" height="1254">
+    <svg class="clouds" viewBox="0 0 400 90" preserveAspectRatio="none"><g fill="#DFF4FF"><circle cx="70" cy="66" r="40"/><circle cx="330" cy="60" r="46"/><circle cx="205" cy="92" r="38"/></g><g fill="#fff"><circle cx="8" cy="66" r="46"/><circle cx="112" cy="92" r="42"/><circle cx="272" cy="94" r="42"/><circle cx="394" cy="70" r="46"/><circle cx="190" cy="112" r="40"/></g></svg>
+  </div>
+
+  <div class="panel">
+    <form class="step" id="step-name" novalidate>
+      <h2><label for="name">What’s your first name?</label></h2>
+      <input id="name" class="field" autocomplete="given-name" autocapitalize="words" spellcheck="false" maxlength="14" aria-describedby="name-err">
+      <p class="err" id="name-err" role="alert"></p>
+      <button>Let’s go</button>
+    </form>
+
+    <form class="step" id="step-phone" novalidate hidden>
+      <h2><label for="phone">Now ask a parent for their mobile number</label></h2>
+      <div class="field phone"><span aria-hidden="true">+91</span><input id="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="16" aria-describedby="phone-err"></div>
+      <label class="check"><input type="checkbox" id="consent"><span>I’m the parent or guardian. Text me a code, and use this name and number to make the greeting.</span></label>
+      <p class="err" id="phone-err" role="alert"></p>
+      <button>Send code</button>
+      <button type="button" class="link" data-back="step-name">Change name</button>
+    </form>
+
+    <form class="step" id="step-code" novalidate hidden>
+      <h2><label for="code">Enter the 6-digit code</label></h2>
+      <p id="sent"></p>
+      <input id="code" class="field code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-describedby="code-err">
+      <p class="demo" id="demo" hidden></p>
+      <p class="err" id="code-err" role="alert"></p>
+      <button>Verify code</button>
+      <div class="links"><button type="button" class="link" id="resend">Send a new code</button><button type="button" class="link" data-back="step-phone">Change number</button></div>
+    </form>
+  </div>
+</main>
+
+<main id="show" hidden>
+  <div id="stage">
+    <div id="scene">
+      <div class="slot" id="background"></div>
+      <div class="slot" id="jersey"><svg class="hook" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 40V24c0-5 9-6 9-14a9 9 0 0 0-18 0" fill="none" stroke="#8D949B" stroke-width="3.5" stroke-linecap="round"/></svg><img alt=""></div>
+      <p id="kid-name"></p>
+      <p id="kid-number"></p>
+      <div class="slot" id="sheen"></div>
+      <div class="slot" id="shubman"></div>
+    </div>
+    <div id="cheer" aria-hidden="true"></div>
+    <p id="caption" aria-live="polite"></p>
+    <div id="buffer" role="status" hidden>
+      <div class="net" aria-hidden="true"><svg class="hit"><use href="#ball"/></svg><svg class="swing"><use href="#bat"/></svg></div>
+      <p id="buffer-name"></p>
+      <p id="buffer-line"></p>
+    </div>
+    <button id="play" hidden>Play greeting</button>
+  </div>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+/* Public Sans is the font used on gujarattitansipl.com. Anek letters the jersey and Gujarati names. */
+@font-face { font-family: 'Public Sans'; src: url(fonts/PublicSans-SemiBold.woff2) format('woff2'); font-weight: 400 600; font-display: swap; }
+@font-face { font-family: 'Public Sans'; src: url(fonts/PublicSans-ExtraBold.woff2) format('woff2'); font-weight: 700 900; font-display: swap; }
+@font-face { font-family: Anek; src: url(fonts/anek-gujarati.woff2) format('woff2'); font-weight: 100 800; font-stretch: 75% 125%; font-display: swap; unicode-range: U+964-965, U+A80-AFF, U+200C-200D, U+20B9; }
+@font-face { font-family: Anek; src: url(fonts/anek-latin.woff2) format('woff2'); font-weight: 100 800; font-stretch: 75% 125%; font-display: swap; unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+300-308, U+2000-206F; }
+/* Colours from gujarattitansipl.com; yellow is from its artwork, trim from the jersey. */
+:root { --sky: #5BCBF5; --navy: #0B1D34; --deep: #061527; --gold: #FFD012; --trim: #D4AC42; --white: #FFFFFF; --error: #FFB9AC; --text: 'Public Sans', Anek, 'Noto Sans Devanagari', 'Nirmala UI', system-ui, sans-serif; }
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html { background: var(--sky); -webkit-text-size-adjust: 100%; }
+html.showing { background: var(--deep); }
+body { font: 500 1.0625rem/1.4 var(--text); color: var(--white); }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+#join { height: 100dvh; min-height: 40rem; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); overflow: hidden; }
+header { padding: .75rem 1rem 0; text-align: center; position: relative; z-index: 1; color: var(--navy); }
+.logo { display: block; height: 5.5rem; width: auto; margin: 0 auto; }
+h1 { margin-top: .5rem; font-weight: 800; font-size: clamp(.9rem, 4.4vw, 1.25rem); line-height: 1.25; text-wrap: balance; }
+h1 span { display: block; font-size: clamp(1.9rem, 10.4vw, 3rem); line-height: 1.1; letter-spacing: -.03em; white-space: nowrap; margin-bottom: .1em; }
+#join:not([data-step=step-name]) h1 { display: none; }
+#join { position: relative; }
+
+
+/* Bats and balls sit either side of the logo. The balls bounce in once. */
+.kit { position: absolute; left: 50%; top: 0; width: min(100%, 26rem); height: 7rem; transform: translateX(-50%); }
+.kit svg { position: absolute; overflow: visible; }
+.bat { width: 1.75rem; height: 6.75rem; }
+.ball { width: 2.1rem; height: 2.1rem; animation: bounce .9s .5s ease-out both; }
+.b1 { left: 3.1rem; top: .1rem; transform: rotate(38deg); }
+.o1 { left: .9rem; top: .9rem; }
+.b2 { right: 3.1rem; top: .1rem; transform: rotate(-38deg); }
+.o2 { right: .9rem; top: .9rem; animation-delay: .65s; }
+@keyframes bounce { 0% { transform: translateY(-6rem) rotate(-200deg); } 45% { transform: translateY(0) rotate(-60deg); } 65% { transform: translateY(-1.3rem) rotate(-30deg); } 82% { transform: translateY(0); } 91% { transform: translateY(-.35rem); } }
+
+/* Shubman rises out of the clouds. He is sized by the space left, so the clouds never cover his face. */
+.player { position: relative; min-height: 0; container-type: size; }
+.shubman { --w: min(100cqw, 150cqh); position: absolute; left: calc(50% - var(--w) / 2); top: max(.4rem, calc(100cqh - var(--w))); width: var(--w); height: auto; animation: rise .8s cubic-bezier(.2, 1.1, .4, 1) both; }
+.clouds { position: absolute; left: 0; bottom: -1px; width: 100%; height: min(5.5rem, 24cqh); overflow: visible; }
+@keyframes rise { from { transform: translateY(100%); } }
+
+.panel { position: relative; z-index: 1; background: var(--navy); border-top: 6px solid var(--trim); padding: 1.1rem 1.25rem max(1.1rem, env(safe-area-inset-bottom)); }
+.panel::before { content: ''; position: absolute; inset: 0; background: url(assets/brand/pattern.webp) center / 11rem; opacity: .05; pointer-events: none; }
+.panel > * { position: relative; }
+.step { display: flex; flex-direction: column; max-width: 28rem; margin: 0 auto; }
+h2 { font-size: 1.35rem; line-height: 1.2; font-weight: 700; text-wrap: balance; }
+.field { width: 100%; margin-top: .6rem; border: 0; border-radius: 8px; background: var(--white); color: var(--navy); padding: .75rem 1rem; font: 700 1.4rem/1.3 var(--text); }
+.phone { display: flex; gap: .4rem; }
+.phone:focus-within { outline: 3px solid var(--gold); outline-offset: 3px; }
+.phone input { flex: 1; min-width: 0; border: 0; background: none; outline: 0; padding: 0; font: inherit; color: inherit; }
+.code { letter-spacing: .3em; }
+.check { display: flex; gap: .75rem; margin-top: 1rem; font-size: 1rem; line-height: 1.35; cursor: pointer; }
+.check input { flex: none; width: 1.6rem; height: 1.6rem; accent-color: var(--gold); }
+.err { min-height: 1.4em; margin: .35rem 0; color: var(--error); font-weight: 600; font-size: 1rem; }
+.demo { margin-top: .6rem; font-size: 1rem; }
+button { font: 800 1.2rem/1.2 var(--text); border: 0; border-radius: 8px; padding: 1rem 1.25rem; background: var(--gold); color: var(--navy); cursor: pointer; }
+button:active { transform: translateY(2px); }
+button:disabled { opacity: .6; cursor: default; }
+.link { background: none; color: var(--white); font-size: 1rem; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; padding: .95rem 0 .4rem; }
+.links { display: flex; justify-content: space-between; }
+
+@media (min-width: 52rem) {
+  #join { grid-template: 1fr auto auto 1fr / minmax(0, 1fr) minmax(0, 1fr); column-gap: 3rem; padding: 0 max(2rem, calc((100vw - 72rem) / 2)); }
+  header { grid-area: 2 / 1; text-align: left; padding: 0; }
+  .logo { height: 7.5rem; margin: 0; }
+  h1 { font-size: 1.5rem; margin-top: 1rem; } h1 span { font-size: clamp(2.8rem, 4.6vw, 3.9rem); }
+  .panel { grid-area: 3 / 1; margin-top: 1.25rem; padding: 1.5rem; border-radius: 0 0 12px 12px; }
+  .step { max-width: none; }
+  .kit { left: 11.5rem; top: -1rem; width: 15rem; height: 8.5rem; transform: none; }
+  .bat { width: 2.2rem; height: 8.5rem; } .ball { width: 2.8rem; height: 2.8rem; }
+  .b1 { left: 2.2rem; top: 0; } .o1 { left: 0; top: .6rem; } .b2 { left: 8rem; right: auto; top: 0; } .o2 { left: 11rem; right: auto; top: .6rem; }
+  .player { grid-area: 1 / 2 / 5 / 3; }
+  .clouds { left: -12%; width: 124%; height: auto; overflow: visible; }
+}
+
+#show { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; background: var(--deep); color: var(--white); }
+#show button { font-size: 1.25rem; }
+#stage { position: relative; overflow: hidden; width: 100%; height: 100dvh; background: var(--deep); container-type: size; }
+@media (min-width: 600px) { #stage { width: min(100%, 56.25dvh); } }
+/* The picture always covers the screen: tall phones trim its sides, short ones trim the bottom. */
+#scene { --w: max(100cqw, calc(100cqh * 916 / 1717)); position: absolute; top: 0; left: calc(50% - var(--w) / 2); width: var(--w); aspect-ratio: 916 / 1717; container-type: inline-size; transition: transform .7s cubic-bezier(.3, 0, .1, 1); }
+.slot { position: absolute; }
+.slot > img, .slot > canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+#background { inset: 0; }
+#background > img { object-fit: cover; }
+#shubman { transition: transform .55s cubic-bezier(.2, .8, .3, 1); }
+.hook { position: absolute; left: 44%; bottom: 97%; width: 12%; }
+#jersey > img { filter: drop-shadow(0 .5cqw .8cqw #0B1D3466); }
+#shubman > * { object-position: bottom; }
+#kid-name, #kid-number { position: absolute; transform: translate(-50%, -50%); font: 800 1rem/1 Anek, 'Noto Sans Devanagari', 'Nirmala UI', sans-serif; font-stretch: 75%; white-space: nowrap; }
+.framed #kid-name, .framed #kid-number { text-transform: uppercase; transform: translate(-50%, -50%) skewX(-9deg); letter-spacing: .01em; }
+.framed #sheen { -webkit-mask: none; mask: none; }
+#play { position: absolute; left: 50%; bottom: calc(6% + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--gold); color: var(--navy); white-space: nowrap; }
+#show :focus-visible { outline-color: var(--white); }
+#scene.drift { transform-origin: 62% 60% !important; transform: scale(1.03) !important; transition: transform 15s linear; }
+#sheen { -webkit-mask: url(assets/jersey.webp) center/contain no-repeat; mask: url(assets/jersey.webp) center/contain no-repeat; background: linear-gradient(110deg, transparent 42%, #ffffff8c 50%, transparent 58%) 130% 0/300% 100% no-repeat; }
+[data-mood=name] #sheen { animation: sweep 1.3s .35s ease-in-out both; }
+@keyframes sweep { from { background-position: 100% 0; } to { background-position: 0 0; } }
+#cheer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+#cheer i { position: absolute; top: -4%; width: 2.4cqw; height: 4cqw; animation: fall 2.6s cubic-bezier(.3, .2, .7, 1) both; }
+#cheer i.slow { animation-timing-function: linear; animation-iteration-count: infinite; }
+#cheer img { position: absolute; left: 50%; top: calc(var(--shout, .13) * max(100cqh, calc(100cqw * 1717 / 916))); translate: -50% -50%; height: calc(.19 * max(100cqh, calc(100cqw * 1717 / 916))); width: auto; filter: drop-shadow(0 0 1.2cqw #0B1D34) drop-shadow(0 0 2cqw #0B1D34); animation: shout .45s cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes fall { to { transform: translate(var(--x), 105cqh) rotate(var(--r)); } }
+@keyframes shout { from { transform: scale(.2); opacity: 0; } }
+/* Loading: the ball is kept up on the bat until the greeting is ready. */
+#buffer { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 6cqw 6cqh; text-align: center; color: var(--navy); background: var(--sky); }
+.net { position: relative; width: 70cqw; height: 44cqh; }
+.net svg { position: absolute; overflow: visible; }
+.hit { left: calc(50% - 8cqw); bottom: 13.2cqw; width: 16cqw; height: 16cqw; animation: hit .52s cubic-bezier(.2, .7, .5, 1) infinite alternate, spin 1.3s linear infinite; }
+.swing { left: calc(50% - 1cqw); bottom: -30cqw; width: 18cqw; height: 69cqw; rotate: 90deg; animation: swing .52s cubic-bezier(.2, .7, .5, 1) infinite alternate; }
+#buffer-name { margin-top: 5cqh; font-weight: 800; font-size: min(10.4cqw, 7cqh); line-height: 1.1; letter-spacing: -.03em; text-wrap: balance; overflow-wrap: anywhere; }
+#buffer-line { margin-top: 1.5cqh; min-height: 1.4em; font-size: min(4.4cqw, 1.25rem); font-weight: 800; white-space: nowrap; }
+@keyframes hit { from { translate: 0 0; } to { translate: 0 -24cqh; } }
+@keyframes spin { to { rotate: 360deg; } }
+@keyframes swing { from { translate: 0 0; } 60%, to { translate: 0 2cqh; } }
+#caption:empty { display: none; }
+/* Error messages only. While the greeting plays, its words stay available to screen readers. */
+#caption { position: absolute; left: 50%; bottom: 18%; transform: translateX(-50%); width: max-content; max-width: 86%; padding: .7rem 1.1rem; border-radius: 8px; background: var(--deep); text-align: center; font-size: 1.15rem; line-height: 1.3; font-weight: 600; text-wrap: balance; }
+.playing #caption { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { #scene, #shubman { transition: none; } .shubman, .ball, #cheer img, .net * { animation: none !important; } #cheer i { display: none; } #sheen { animation: none !important; } #scene.drift { transform: none !important; } }
