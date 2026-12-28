@@ -94,7 +94,7 @@ button:disabled { opacity: .6; cursor: default; }
 #show #play:has(+ #save:not([hidden])) { background: var(--navy); color: var(--white); }
 #save { flex: 1; min-width: 11.5em; font-variant-numeric: tabular-nums; }
 #save:disabled { opacity: 1; background: linear-gradient(var(--gold) 0 0) 0 / calc(var(--done, 0) * 100%) 100% no-repeat var(--white); }
-#show #actions #share { flex: 1 0 100%; font-size: min(1rem, 3.8cqw); padding-inline: .5rem; white-space: nowrap; }
+#show #actions #share { flex: 1 0 100%; }
 #share svg { width: 1.35em; height: 1.35em; margin-right: .5em; vertical-align: -.32em; fill: currentColor; stroke: currentColor; stroke-width: 2.2; }
 #share circle { stroke: none; }
 #share:not([hidden]) ~ #save { background: var(--white); }
