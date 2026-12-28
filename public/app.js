@@ -1,5 +1,5 @@
 import { Greeting, fetchName } from './greeting.js';
-import { makeVideo, saveVideo, warmUp } from './keepsake.js';
+import { makeVideo, videoFile, canShare, shareVideo, saveVideo, warmUp } from './keepsake.js';
 const $ = id => document.getElementById(id);
 const state = { name: '', id: null };
 let ctx;
@@ -87,8 +87,11 @@ function keepsake(g, name) {
   const save = $('save'), progress = p => { save.style.setProperty('--done', p); save.textContent = `Making video ${Math.round(p * 100)}%`; };
   made = 'making'; save.disabled = true; progress(0);
   let begun; const started = new Promise(r => { begun = r; });
-  makeVideo(g, p => { progress(p); begun(); }).then(file => {
-    made = 'ready'; save.textContent = 'Download video'; save.onclick = () => saveVideo(file, name);
+  makeVideo(g, p => { progress(p); begun(); }).then(video => {
+    const file = videoFile(video, name), share = $('share');
+    made = 'ready'; save.textContent = 'Download video'; save.onclick = () => saveVideo(file);
+    if (canShare(file)) share.onclick = async () => { if (!await shareVideo(file)) $('save-note').textContent = 'Sharing didn’t open. Download the video, then share it from your phone.'; };
+    if (!g.playing) offerVideo();
   }, e => {
     console.error(e);
     made = e.unsupported ? 'none' : 'failed'; save.textContent = 'Try the video again'; save.onclick = () => keepsake(g, name);
@@ -98,6 +101,7 @@ function keepsake(g, name) {
 }
 function offerVideo() {
   $('save').hidden = made === 'none';
+  $('share').hidden = !$('share').onclick; // set once there is a video this device can share
   $('save-note').textContent = made === 'none' ? 'To download the video, open this page in Chrome or Safari.' : '';
 }
 
@@ -113,7 +117,7 @@ $('step-code').addEventListener('submit', async e => {
   $('join').hidden = true; $('show').hidden = false; document.documentElement.classList.add('showing');
   const play = $('play'), save = $('save');
   let g;
-  const start = async () => { play.hidden = save.hidden = true; $('save-note').textContent = ''; $('show').classList.add('playing'); keepAwake(); await ctx.resume(); await g.play(); hush(); play.textContent = 'Play again'; play.hidden = false; offerVideo(); };
+  const start = async () => { play.hidden = save.hidden = $('share').hidden = true; $('save-note').textContent = ''; $('show').classList.add('playing'); keepAwake(); await ctx.resume(); await g.play(); hush(); play.textContent = 'Play again'; play.hidden = false; offerVideo(); };
   play.addEventListener('click', start);
   try {
     const ready = (async () => { g = new Greeting(ctx, await loading, { ...r, voice: state.voice }); await g.prepare(); await Promise.race([keepsake(g, r.name), new Promise(r => setTimeout(r, 2000))]); })();

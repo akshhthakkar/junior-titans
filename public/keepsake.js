@@ -138,13 +138,20 @@ function bezier(x1, y1, x2, y2) {
   return x => { if (x <= 0 || x >= 1) return x <= 0 ? 0 : 1; let lo = 0, hi = 1; for (let i = 0; i < 24; i++) { const mid = (lo + hi) / 2; at(x1, x2, mid) < x ? lo = mid : hi = mid; } return at(y1, y2, lo); };
 }
 
-// iPhones only put a video in Photos through the share sheet; everything else downloads the file.
-export async function saveVideo(blob, name) {
-  const file = new File([blob], `${name}-Junior-Titan.mp4`, { type: 'video/mp4' });
+export const videoFile = (blob, name) => new File([blob], `${name}-Junior-Titan.mp4`, { type: 'video/mp4' });
+export const canShare = file => !!navigator.canShare?.({ files: [file] });
+
+// Opens the device's share menu with the video itself, for WhatsApp, Instagram, Facebook and any other app installed.
+// No caption is added, because some apps then send only the words. Gives false if the menu couldn't open.
+export async function shareVideo(file) {
+  try { await navigator.share({ files: [file] }); } catch (e) { if (e.name !== 'AbortError') { console.error(e); return false; } }
+  return true;
+}
+
+// iPhones only put a video in Photos through the share menu; everything else downloads the file.
+export async function saveVideo(file) {
   const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  if (apple && navigator.canShare?.({ files: [file] })) {
-    try { return await navigator.share({ files: [file] }); } catch (e) { if (e.name === 'AbortError') return; }
-  }
+  if (apple && canShare(file) && await shareVideo(file)) return;
   const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(file), download: file.name });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60e3);
 }
