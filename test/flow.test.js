@@ -43,6 +43,15 @@ test('full flow', async t => {
   assert.equal((await post('/api/otp/verify', { id: s.id, code: s.demoCode })).status, 410, 'code works once');
   assert.match(fs.readFileSync(signups, 'utf8'), /919876543210/);
 });
+test('the page can load what it needs to make the video', async t => {
+  const srv = createApp({ env: {}, signups: path.join(os.tmpdir(), 'unused') }).listen(0); t.after(() => srv.close());
+  const base = `http://localhost:${srv.address().port}`, page = await (await fetch(base)).text();
+  const { imports } = JSON.parse(/<script type="importmap">(.*?)<\/script>/s.exec(page)[1]);
+  for (const url of ['/keepsake.js', ...Object.values(imports)]) {
+    const r = await fetch(base + url); await r.arrayBuffer();
+    assert.equal(r.status, 200, url); assert.match(r.headers.get('content-type'), /javascript/, url);
+  }
+});
 test('spoken name through Sarvam', async t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jt-')), calls = [], heard = []; let broken = 0;
   const fake = http.createServer(async (req, res) => {

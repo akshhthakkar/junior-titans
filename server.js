@@ -63,6 +63,10 @@ export function createApp({ env = process.env, signups = path.join(root, 'data',
     res.set('Cache-Control', 'no-store').type('audio/mpeg').send(audio);
   });
 
+  // The two libraries that make the downloadable video in the browser.
+  for (const [file, dir] of [['mediabunny.min.mjs', 'mediabunny'], ['mediabunny-aac-encoder.min.mjs', '@mediabunny/aac-encoder']])
+    app.get('/vendor/' + file, (_, res) => res.sendFile(file, { root: path.join(root, 'node_modules', dir, 'dist', 'bundles'), maxAge: '1d' }));
+
   app.use(express.static(path.join(root, 'public')));
   app.use((err, _req, res, _next) => { console.error(err.message); res.status(err.status || 500).json({ error: 'Something went wrong. Try again.' }); });
   return app;

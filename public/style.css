@@ -89,7 +89,13 @@ button:disabled { opacity: .6; cursor: default; }
 #kid-name, #kid-number { position: absolute; transform: translate(-50%, -50%); font: 800 1rem/1 Anek, 'Noto Sans Devanagari', 'Nirmala UI', sans-serif; font-stretch: 75%; white-space: nowrap; }
 .framed #kid-name, .framed #kid-number { text-transform: uppercase; transform: translate(-50%, -50%) skewX(-9deg); letter-spacing: .01em; }
 .framed #sheen { -webkit-mask: none; mask: none; }
-#play { position: absolute; left: 50%; bottom: calc(6% + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--gold); color: var(--navy); white-space: nowrap; }
+#actions { position: absolute; left: 1rem; right: 1rem; bottom: calc(5% + env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
+#show #actions button { font-size: min(1.15rem, 4.6cqw); padding: 1rem 1.1rem; white-space: nowrap; }
+#show #play:has(+ #save:not([hidden])) { background: var(--navy); color: var(--white); }
+#save { min-width: 11.5em; font-variant-numeric: tabular-nums; }
+#save:disabled { opacity: 1; background: linear-gradient(var(--gold) 0 0) 0 / calc(var(--done, 0) * 100%) 100% no-repeat var(--white); }
+#save-note { flex-basis: 100%; text-align: center; font-weight: 600; text-shadow: 0 0 6px var(--deep); }
+#save-note:empty { display: none; }
 #show :focus-visible { outline-color: var(--white); }
 #scene.drift { transform-origin: 62% 60% !important; transform: scale(1.03) !important; transition: transform 15s linear; }
 #sheen { -webkit-mask: url(assets/jersey.webp) center/contain no-repeat; mask: url(assets/jersey.webp) center/contain no-repeat; background: linear-gradient(110deg, transparent 42%, #ffffff8c 50%, transparent 58%) 130% 0/300% 100% no-repeat; }

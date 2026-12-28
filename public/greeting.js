@@ -3,9 +3,9 @@
 // The audio clock drives everything, so the join is exact and the video follows the voice.
 const $ = id => document.getElementById(id);
 const get = async (u, kind) => { const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status); return r[kind](); };
-const OPENING = 1.3; // silent close-up of the name when the video says "Hey!" itself, in seconds
-const LEAD = .5;     // close-up before the spoken name
-const PAUSE = .12;   // breath between the spoken name and the video
+export const OPENING = 1.3; // silent close-up of the name when the video says "Hey!" itself, in seconds
+export const LEAD = .5;     // close-up before the spoken name
+export const PAUSE = .12;   // breath between the spoken name and the video
 const WAIT = 25000;  // the loading screen shows until the spoken name arrives; after this long something is broken
 
 // Downloads the spoken name during the code step. Gives null when there isn't one.
@@ -21,14 +21,15 @@ export class Greeting {
   static async preload() {
     const [scene, body] = await Promise.all([get('scene.json', 'json'), get('media/body.json', 'json')]);
     const bodyData = await get(body.audio, 'arrayBuffer');
-    let video = null;
+    let video = null, clip = null;
     new Image().src = 'assets/aava-de.webp'; // ready before the last line
     if (scene.shubman.src) {
       video = Object.assign(document.createElement('video'), { muted: true, playsInline: true, preload: 'auto' });
-      video.src = URL.createObjectURL(await get(scene.shubman.src, 'blob'));
+      clip = await get(scene.shubman.src, 'blob'); // also used to make the downloadable video
+      video.src = URL.createObjectURL(clip);
       video.load();
     }
-    return { scene, body, bodyData, video };
+    return { scene, body, bodyData, video, clip };
   }
 
   constructor(ctx, media, kid) { Object.assign(this, { ctx, kid }, media); }
@@ -61,7 +62,7 @@ export class Greeting {
     const { scene, kid } = this, sh = $('shubman');
     const picture = src => Object.assign(new Image(), { src, alt: '' });
     if (scene.phone.jersey) $('jersey').querySelector('img').src = scene.jersey.src; // otherwise the jersey is part of the background
-    if (this.video) { const c = document.createElement('canvas'); sh.replaceChildren(c); this.paint = cutout(c, this.video); }
+    if (this.video) { const c = document.createElement('canvas'); sh.replaceChildren(c); const paint = cutout(c); this.paint = () => { if (this.video.readyState > 1) paint(this.video, this.video.videoWidth, this.video.videoHeight); }; }
     else sh.replaceChildren(picture(scene.shubman.photo)); // stands in until the video arrives
     $('kid-name').textContent = kid.name; $('kid-number').textContent = scene.phone.number ? kid.number : '';
     this.layOut(scene.phone);
@@ -90,9 +91,9 @@ export class Greeting {
     $('shubman').style.transform = on ? 'translateY(110%)' : 'none';
   }
 
-  schedule(clip, at) {
-    const src = this.ctx.createBufferSource(), g = this.ctx.createGain(), end = at + clip.length;
-    src.buffer = clip.buffer; src.connect(g).connect(this.ctx.destination);
+  schedule(clip, at, ctx = this.ctx) {
+    const src = ctx.createBufferSource(), g = ctx.createGain(), end = at + clip.length;
+    src.buffer = clip.buffer; src.connect(g).connect(ctx.destination);
     g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(clip.gain, at + .008);
     g.gain.setValueAtTime(clip.gain, end - .02); g.gain.linearRampToValueAtTime(0, end);
     src.start(at, clip.start, clip.length);
@@ -111,7 +112,7 @@ export class Greeting {
     $('caption').textContent = ''; $('cheer').replaceChildren();
     const mood = m => { $('stage').dataset.mood = m; };
     mood('name');
-    return new Promise(done => {
+    return this.playing = new Promise(done => {
       const tick = () => {
         const now = ctx.currentTime, t = now - tBody;
         if (!wide && t >= from - .12) { wide = true; this.closeUp(false); mood('room'); }
@@ -156,19 +157,24 @@ function speech(buffer) {
 // The signature line gets big lettering and one burst of confetti, then a few slow pieces until the greeting is replayed.
 function cheer() {
   const shout = Object.assign(new Image(), { src: 'assets/aava-de.webp', alt: '' });
-  const bits = Array.from({ length: 36 }, (_, i) => {
-    const s = document.createElement('i'), slow = i < 6;
-    if (slow) s.className = 'slow';
-    s.style.cssText = `left:${Math.random() * 100}%;background:${['#FFD012', '#5BCBF5', '#fff', '#D4AC42'][i % 4]};animation-delay:${slow ? 1.5 + i * 1.1 : Math.random() * .7}s;animation-duration:${slow ? 7 + Math.random() * 3 : 2.6}s;--x:${Math.random() * 30 - 15}cqw;--r:${Math.random() * 900 - 450}deg`;
+  const bits = confetti().map(b => {
+    const s = document.createElement('i');
+    if (b.slow) s.className = 'slow';
+    s.style.cssText = `left:${b.left}%;background:${b.color};animation-delay:${b.delay}s;animation-duration:${b.time}s;--x:${b.x}cqw;--r:${b.turn}deg`;
     return s;
   });
   $('cheer').replaceChildren(...bits, shout);
 }
 
+export const confetti = () => Array.from({ length: 36 }, (_, i) => {
+  const slow = i < 6;
+  return { slow, left: Math.random() * 100, color: ['#FFD012', '#5BCBF5', '#fff', '#D4AC42'][i % 4], delay: slow ? 1.5 + i * 1.1 : Math.random() * .7, time: slow ? 7 + Math.random() * 3 : 2.6, x: Math.random() * 30 - 15, turn: Math.random() * 900 - 450 };
+});
+
 function place(el, s) { if (s.w) Object.assign(el.style, { left: s.x + '%', top: s.y + '%', width: s.w + '%', height: s.h + '%' }); }
 
 // The video holds the picture in its top half and the transparency in its bottom half.
-function cutout(canvas, video) {
+export function cutout(canvas) {
   const gl = canvas.getContext('webgl', { premultipliedAlpha: true, alpha: true });
   if (!gl) throw new Error('WebGL is unavailable');
   const make = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
@@ -182,10 +188,9 @@ function cutout(canvas, video) {
   gl.enableVertexAttribArray(0); gl.bindAttribLocation(p, 0, 'a'); gl.vertexAttribPointer(gl.getAttribLocation(p, 'a'), 2, gl.FLOAT, false, 0, 0);
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
   for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
-  return () => {
-    if (video.readyState < 2) return;
-    if (canvas.width !== video.videoWidth) { canvas.width = video.videoWidth; canvas.height = video.videoHeight / 2; gl.viewport(0, 0, canvas.width, canvas.height); }
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video);
+  return (picture, width, height) => {
+    if (canvas.width !== width || canvas.height !== height / 2) { canvas.width = width; canvas.height = height / 2; gl.viewport(0, 0, canvas.width, canvas.height); }
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   };
 }

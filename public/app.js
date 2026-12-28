@@ -1,4 +1,5 @@
 import { Greeting, fetchName } from './greeting.js';
+import { makeVideo, saveVideo } from './keepsake.js';
 const $ = id => document.getElementById(id);
 const state = { name: '', id: null };
 let ctx;
@@ -79,6 +80,24 @@ async function buffering(ready, name) {
   try { await Promise.all([ready, wait(1200)]); } finally { clearInterval(turn); $('buffer').hidden = true; }
 }
 
+// Once the greeting has played, the video is made straight away, so it is ready when the button is tapped.
+let made; // undefined, then a promise, then the finished file, or 'none' when this browser can't
+function keepsake(g, name) {
+  const save = $('save'), note = $('save-note');
+  save.hidden = made === 'none';
+  if (made) return;
+  save.disabled = true;
+  const progress = p => { save.style.setProperty('--done', p); save.textContent = `Making video ${Math.round(p * 100)}%`; };
+  progress(0);
+  made = makeVideo(g, progress).then(file => {
+    made = file; save.textContent = 'Download video'; save.onclick = () => saveVideo(file, name);
+  }, e => {
+    console.error(e);
+    if (e.unsupported) { made = 'none'; save.hidden = true; note.textContent = 'To download the video, open this page in Chrome or Safari.'; return; }
+    made = undefined; save.textContent = 'Try the video again'; save.onclick = () => keepsake(g, name);
+  }).finally(() => { save.disabled = false; save.style.removeProperty('--done'); });
+}
+
 $('step-code').addEventListener('submit', async e => {
   e.preventDefault(); $('code-err').textContent = '';
   // Phones only allow sound that starts from a tap, so sound is switched on here.
@@ -89,9 +108,9 @@ $('step-code').addEventListener('submit', async e => {
   const r = await busy(e.target, 'Checking code', () => post('/api/otp/verify', { id: state.id, code: $('code').value.trim() }));
   if (!r.ok) { hush(); $('code-err').textContent = r.error; return; }
   $('join').hidden = true; $('show').hidden = false; document.documentElement.classList.add('showing');
-  const play = $('play');
+  const play = $('play'), save = $('save');
   let g;
-  const start = async () => { play.hidden = true; $('show').classList.add('playing'); keepAwake(); await ctx.resume(); await g.play(); hush(); play.textContent = 'Play again'; play.hidden = false; };
+  const start = async () => { play.hidden = save.hidden = true; $('save-note').textContent = ''; $('show').classList.add('playing'); keepAwake(); await ctx.resume(); await g.play(); hush(); play.textContent = 'Play again'; play.hidden = false; keepsake(g, r.name); };
   play.addEventListener('click', start);
   try {
     const ready = (async () => { g = new Greeting(ctx, await loading, { ...r, voice: state.voice }); await g.prepare(); })();
