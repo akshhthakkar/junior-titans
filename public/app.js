@@ -1,5 +1,5 @@
 import { Greeting, fetchName } from './greeting.js';
-import { makeVideo, saveVideo } from './keepsake.js';
+import { makeVideo, saveVideo, warmUp } from './keepsake.js';
 const $ = id => document.getElementById(id);
 const state = { name: '', id: null };
 let ctx;
@@ -35,7 +35,7 @@ $('step-name').addEventListener('submit', e => {
 async function sendCode() {
   const r = await post('/api/otp/send', { name: state.name, phone: $('phone').value, consent: $('consent').checked });
   if (r.ok) {
-    state.id = r.id; state.name = r.name; state.voice = fetchName(r.spoken);
+    state.id = r.id; state.name = r.name; state.voice = fetchName(r.spoken); warmUp();
     $('sent').textContent = `Sent to +91 ${$('phone').value.replace(/\D/g, '').slice(-10)}`;
     $('demo').hidden = !r.demoCode;
     $('demo').textContent = r.demoCode ? `Demo mode: no SMS was sent, so the code is filled in for you.` : '';
@@ -80,22 +80,25 @@ async function buffering(ready, name) {
   try { await Promise.all([ready, wait(1200)]); } finally { clearInterval(turn); $('buffer').hidden = true; }
 }
 
-// Once the greeting has played, the video is made straight away, so it is ready when the button is tapped.
-let made; // undefined, then a promise, then the finished file, or 'none' when this browser can't
+// The video is made while the greeting plays, so it can be downloaded as soon as the message ends.
+let made; // undefined, then 'making', then 'ready', 'failed', or 'none' when this browser can't
 function keepsake(g, name) {
-  const save = $('save'), note = $('save-note');
-  save.hidden = made === 'none';
-  if (made) return;
-  save.disabled = true;
-  const progress = p => { save.style.setProperty('--done', p); save.textContent = `Making video ${Math.round(p * 100)}%`; };
-  progress(0);
-  made = makeVideo(g, progress).then(file => {
-    made = file; save.textContent = 'Download video'; save.onclick = () => saveVideo(file, name);
+  if (made && made !== 'failed') return Promise.resolve();
+  const save = $('save'), progress = p => { save.style.setProperty('--done', p); save.textContent = `Making video ${Math.round(p * 100)}%`; };
+  made = 'making'; save.disabled = true; progress(0);
+  let begun; const started = new Promise(r => { begun = r; });
+  makeVideo(g, p => { progress(p); begun(); }).then(file => {
+    made = 'ready'; save.textContent = 'Download video'; save.onclick = () => saveVideo(file, name);
   }, e => {
     console.error(e);
-    if (e.unsupported) { made = 'none'; save.hidden = true; note.textContent = 'To download the video, open this page in Chrome or Safari.'; return; }
-    made = undefined; save.textContent = 'Try the video again'; save.onclick = () => keepsake(g, name);
-  }).finally(() => { save.disabled = false; save.style.removeProperty('--done'); });
+    made = e.unsupported ? 'none' : 'failed'; save.textContent = 'Try the video again'; save.onclick = () => keepsake(g, name);
+    if (!g.playing) offerVideo();
+  }).finally(() => { save.disabled = false; save.style.removeProperty('--done'); begun(); });
+  return started; // the slow setting-up is over
+}
+function offerVideo() {
+  $('save').hidden = made === 'none';
+  $('save-note').textContent = made === 'none' ? 'To download the video, open this page in Chrome or Safari.' : '';
 }
 
 $('step-code').addEventListener('submit', async e => {
@@ -110,10 +113,10 @@ $('step-code').addEventListener('submit', async e => {
   $('join').hidden = true; $('show').hidden = false; document.documentElement.classList.add('showing');
   const play = $('play'), save = $('save');
   let g;
-  const start = async () => { play.hidden = save.hidden = true; $('save-note').textContent = ''; $('show').classList.add('playing'); keepAwake(); await ctx.resume(); await g.play(); hush(); play.textContent = 'Play again'; play.hidden = false; keepsake(g, r.name); };
+  const start = async () => { play.hidden = save.hidden = true; $('save-note').textContent = ''; $('show').classList.add('playing'); keepAwake(); await ctx.resume(); await g.play(); hush(); play.textContent = 'Play again'; play.hidden = false; offerVideo(); };
   play.addEventListener('click', start);
   try {
-    const ready = (async () => { g = new Greeting(ctx, await loading, { ...r, voice: state.voice }); await g.prepare(); })();
+    const ready = (async () => { g = new Greeting(ctx, await loading, { ...r, voice: state.voice }); await g.prepare(); await Promise.race([keepsake(g, r.name), new Promise(r => setTimeout(r, 2000))]); })();
     await buffering(ready, r.name);
   } catch (err) {
     console.error(err); hush();

@@ -108,13 +108,15 @@ export class Greeting {
     const tBody = joins - from; // when the video's first frame would have played
     if (intro) this.schedule(intro, t0);
     this.schedule(this.main, joins);
-    let caption = '', wide = false, drifting = false;
+    this.length = end - ctx.currentTime; this.gap = 16;
+    let caption = '', wide = false, drifting = false, before = performance.now();
     $('caption').textContent = ''; $('cheer').replaceChildren();
     const mood = m => { $('stage').dataset.mood = m; };
     mood('name');
     return this.playing = new Promise(done => {
       const tick = () => {
-        const now = ctx.currentTime, t = now - tBody;
+        const now = ctx.currentTime, t = now - tBody, clock = performance.now();
+        this.gap += (Math.min(200, clock - before) - this.gap) * .1; before = clock; // recent time between pictures, in ms
         if (!wide && t >= from - .12) { wide = true; this.closeUp(false); mood('room'); }
         if (!drifting && t >= from + 1) { drifting = true; $('scene').classList.add('drift'); }
         if (video) {
@@ -128,7 +130,7 @@ export class Greeting {
         }
         const line = t >= from ? body.cues.findLast(c => c.t <= t)?.text : intro && now >= t0 ? `Hey ${this.kid.name}!` : '';
         if (line && line !== caption) { $('caption').textContent = caption = line; if (/^a+va de/i.test(line)) cheer(); }
-        if (now < end) requestAnimationFrame(tick); else done();
+        if (now < end) requestAnimationFrame(tick); else { this.playing = null; done(); }
       };
       tick();
     });

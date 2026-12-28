@@ -23,20 +23,24 @@ export async function makeVideo(g, onProgress = () => {}) {
   const draw = await painter(g, canvas.getContext('2d', { alpha: false }), joins - g.from);
   const input = new Input({ source: new BlobSource(g.clip), formats: [MP4] });
   const track = await input.getPrimaryVideoTrack(), last = await track.computeDuration() - .5 / FPS;
-  const output = new Output({ format: new Mp4OutputFormat({ fastStart: 'in-memory' }), target: new BufferTarget() });
+  const output = new Output({ format: new Mp4OutputFormat({ fastStart: 'reserve' }), target: new BufferTarget() });
   const frames = new CanvasSource(canvas, { codec: 'avc', bitrate: picture.bitrate, keyFrameInterval: 2 });
   const audio = new AudioBufferSource({ codec: 'aac', bitrate: 128e3 });
-  output.addVideoTrack(frames, { frameRate: FPS }); output.addAudioTrack(audio);
+  // Room for the index is set aside at the front, so finishing the file takes no big copy while the greeting plays.
+  const total = Math.ceil(length * FPS);
+  output.addVideoTrack(frames, { frameRate: FPS, maximumPacketCount: total + 10 }); output.addAudioTrack(audio, { maximumPacketCount: Math.ceil(length * 48000 / 1024) + 20 });
   try {
     await output.start();
-    const total = Math.ceil(length * FPS), times = Array.from({ length: total }, (_, i) => Math.min(last, Math.max(g.from, i / FPS - (joins - g.from))));
+    const times = Array.from({ length: total }, (_, i) => Math.min(last, Math.max(g.from, i / FPS - (joins - g.from))));
     const picturesDone = (async () => {
       let i = 0;
-      for await (const shot of new VideoSampleSink(track).samplesAtTimestamps(times)) {
+      const shots = new VideoSampleSink(track), first = await shots.getSample(g.from);
+      draw(joins + .3, first); first?.close(); // the first drawing of him is slow, so it is done before the greeting starts
+      for await (const shot of shots.samplesAtTimestamps(times)) {
         try { draw(i / FPS, shot); } finally { shot?.close(); }
         await frames.add(i / FPS, 1 / FPS);
         onProgress(++i / total);
-        await g.playing; // waits while the greeting is being replayed, so it never stutters
+        await steady(g, total);
       }
       frames.close();
     })();
@@ -45,6 +49,19 @@ export async function makeVideo(g, onProgress = () => {}) {
   } catch (e) { await output.cancel().catch(() => {}); throw e; } finally { input.dispose(); }
   return new Blob([output.target.buffer], { type: 'video/mp4' });
 }
+
+// While the greeting plays, the work is spread out to finish just before it ends, and eases off if the greeting itself
+// starts to stutter. Once it has ended, whatever is left is made at full speed.
+let due = 0;
+async function steady(g, total) {
+  if (!g.playing) return;
+  due = Math.max(performance.now(), due + g.length * 1000 * .8 / total);
+  const rest = due - performance.now() + (g.gap > 45 ? 80 : 0);
+  if (rest > 1) await Promise.race([g.playing, new Promise(r => setTimeout(r, rest))]);
+}
+
+// Downloads the video library early, so loading it never interrupts the greeting.
+export const warmUp = () => import('mediabunny').catch(() => {});
 
 // Draws one moment of the greeting. Positions come from scene.json and movements repeat those in style.css.
 async function painter(g, c, tBody) {
@@ -55,6 +72,10 @@ async function painter(g, c, tBody) {
   const person = document.createElement('canvas'), paint = cutout(person);
   const words = [['kid-name', l.name], ['kid-number', l.number]].filter(([id, s]) => s && $(id).textContent).map(([id, s]) => lettering($(id), s, g, W, H));
   const cheerAt = g.body.cues.find(q => /^a+va de/i.test(q.text))?.t + tBody, bits = confetti();
+  // The glow is slow to draw, so the lettering is drawn with it once, before the greeting starts.
+  const tall = .19 * H, across = tall * shout.width / shout.height, edge = WIDTH * .06, glowing = document.createElement('canvas');
+  glowing.width = across + 2 * edge; glowing.height = tall + 2 * edge;
+  const ink = glowing.getContext('2d'); ink.shadowColor = '#0B1D34'; ink.shadowBlur = WIDTH * .03; ink.drawImage(shout, edge, edge, across, tall);
   const zoomIn = bezier(.3, 0, .1, 1), rise = bezier(.2, .8, .3, 1), inOut = bezier(.42, 0, .58, 1), pop = bezier(.2, 1.6, .4, 1), fall = bezier(.3, .2, .7, 1);
   const wideAt = tBody + g.from - .12, driftAt = tBody + g.from + 1;
   const part = (now, start, span) => Math.min(1, Math.max(0, (now - start) / span));
@@ -84,9 +105,9 @@ async function painter(g, c, tBody) {
       c.save(); c.translate(b.left / 100 * WIDTH + 1.2 * u + b.x * u * k, -.04 * HEIGHT + 2 * u + 1.05 * HEIGHT * k); c.rotate(b.turn * k * Math.PI / 180);
       c.fillStyle = b.color; c.fillRect(-1.2 * u, -2 * u, 2.4 * u, 4 * u); c.restore();
     }
-    const p = part(since, 0, .45), size = .2 + .8 * pop(p), h = .19 * H * size, w = h * shout.width / shout.height;
-    c.save(); c.globalAlpha = Math.min(1, Math.max(0, pop(p))); c.shadowColor = '#0B1D34'; c.shadowBlur = 3 * u;
-    c.drawImage(shout, WIDTH / 2 - w / 2, (l.shout ?? 13) / 100 * H - h / 2, w, h); c.restore();
+    const p = part(since, 0, .45), size = .2 + .8 * pop(p), w = glowing.width * size, h = glowing.height * size;
+    c.globalAlpha = Math.min(1, Math.max(0, pop(p)));
+    c.drawImage(glowing, WIDTH / 2 - w / 2, (l.shout ?? 13) / 100 * H - h / 2, w, h); c.globalAlpha = 1;
   };
 }
 
